@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "example-panel",
+  "main": ".svelte-kit/cloudflare/_worker.js",
+  "compatibility_date": "2025-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": { "API_ORIGIN": "https://api.example.com" },
+  "assets": { "binding": "ASSETS", "directory": ".svelte-kit/cloudflare" }
+}
