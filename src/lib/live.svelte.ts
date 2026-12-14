@@ -11,8 +11,8 @@ function open() {
   ws.onmessage = (m) => {
     const e = JSON.parse(m.data);
     if (e.type === 'log') { live.logs.push(e); if (live.logs.length > 300) live.logs.shift(); }
-    else if (e.type === 'stats') { push(live.cpu, e.cpu); push(live.mem, e.mem); push(live.rx, e.rx); push(live.tx, e.tx); live.up = e.up; }
-    else if (e.type === 'status') live.status = e.status;
+    else if (e.type === 'stats') { if (live.status === 'offline') return; push(live.cpu, e.cpu); push(live.mem, e.mem); push(live.rx, e.rx); push(live.tx, e.tx); live.up = e.up; }
+    else if (e.type === 'status') { live.status = e.status; if (e.status === 'offline') live.up = 0; }
   };
   ws.onclose = () => { live.online = false; if (want) retry = setTimeout(open, Math.min(1000 * 2 ** tries++, 15000)); };
 }

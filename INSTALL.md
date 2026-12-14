@@ -43,3 +43,8 @@ Salin folder ini, lalu jalankan `./install.sh` lagi.
 ## Pemberitahuan update lewat GitHub
 
 Hubungkan folder ini ke GitHub sekali saja (lihat `GITHUB.md`). Setelah itu terminal memberi tahu kalau ada update, dan kamu cukup mengetik `update-panel`.
+
+## Adapter build
+
+Bawaan memakai adapter Node, jadi berjalan di VPS atau HP tanpa workerd (runtime Cloudflare gagal jalan di Android/proot).
+Untuk deploy ke Cloudflare Workers: `npm run deploy` (otomatis memakai `ADAPTER=cloudflare`).

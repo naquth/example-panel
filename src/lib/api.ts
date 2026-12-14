@@ -3,7 +3,7 @@ export class ApiError extends Error { constructor(public status: number, msg: st
 export async function api<T>(path: string, init: RequestInit = {}, f: typeof fetch = fetch): Promise<T> {
   const res = await f('/api' + path, { credentials: 'same-origin', ...init, headers: { ...(init.body ? { 'Content-Type': 'application/json' } : {}), ...init.headers } });
   if (!res.ok) { let m = MSG[res.status] ?? 'Terjadi kesalahan.'; try { m = (await res.json()).error ?? m; } catch { /* abaikan */ } throw new ApiError(res.status, m); }
-  return res.status === 204 ? (undefined as T) : res.json();
+  const t = await res.text(); return (t ? JSON.parse(t) : undefined) as T;
 }
 /** Dipakai di load(): 401 -> /login, 404 -> halaman error. */
 export async function guard<T>(p: Promise<T>): Promise<T> {

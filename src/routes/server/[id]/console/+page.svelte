@@ -26,7 +26,7 @@
     <form onsubmit={send}><input bind:value={cmd} onkeydown={keys} placeholder="Enter a command (↑ untuk riwayat)" aria-label="Command" autocomplete="off" /></form>
   </section>
   <aside class="side">
-    <div class="card box"><small>UPTIME</small><p>{fmtUp(live.up)}</p></div>
+    <div class="card box"><small>UPTIME</small><p>{fmtUp(live.status === 'offline' || live.status === 'starting' ? 0 : live.up)}</p></div>
     <div class="card box g"><header><span>CPU</span><b>{last(live.cpu).toFixed(1)}%</b></header><Chart values={live.cpu} color="#fb923c" max={100} /></div>
     <div class="card box g"><header><span>Memory<small>of 2 GiB</small></span><b>{fmtMiB(last(live.mem))}</b></header><Chart values={live.mem} color="#38bdf8" max={2048} /></div>
     <div class="card box g"><header><span>Network Activity</span><span class="net"><small style="color:#a78bfa">↓ {Math.round(last(live.rx))} B</small><small style="color:#34d399">↑ {Math.round(last(live.tx))} B</small></span></header><Chart values={live.rx} values2={live.tx} color="#a78bfa" color2="#34d399" /></div>
