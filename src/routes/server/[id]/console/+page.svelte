@@ -14,6 +14,7 @@
   const clear = () => { live.logs.length = 0; }; // TODO: kirim lewat WebSocket
   const copy = () => navigator.clipboard.writeText(box.innerText);
   const fmtUp = (s: number) => `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m ${s % 60}s`;
+  const bytes = (n: number) => (n < 1024 ? Math.round(n) + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KiB' : (n / 1048576).toFixed(1) + ' MiB');
   const last = (a: number[]) => a[a.length - 1];
 </script>
 <div class="grid">
@@ -26,10 +27,10 @@
     <form onsubmit={send}><input bind:value={cmd} onkeydown={keys} placeholder="Enter a command (↑ untuk riwayat)" aria-label="Command" autocomplete="off" /></form>
   </section>
   <aside class="side">
-    <div class="card box"><small>UPTIME</small><p>{fmtUp(live.status === 'offline' || live.status === 'starting' ? 0 : live.up)}</p></div>
-    <div class="card box g"><header><span>CPU</span><b>{last(live.cpu).toFixed(1)}%</b></header><Chart values={live.cpu} color="#fb923c" max={100} /></div>
-    <div class="card box g"><header><span>Memory<small>of 2 GiB</small></span><b>{fmtMiB(last(live.mem))}</b></header><Chart values={live.mem} color="#38bdf8" max={2048} /></div>
-    <div class="card box g"><header><span>Network Activity</span><span class="net"><small style="color:#a78bfa">↓ {Math.round(last(live.rx))} B</small><small style="color:#34d399">↑ {Math.round(last(live.tx))} B</small></span></header><Chart values={live.rx} values2={live.tx} color="#a78bfa" color2="#34d399" /></div>
+    <div class="card box up"><div><small>UPTIME</small><p>{fmtUp(live.status === 'offline' || live.status === 'starting' ? 0 : live.up)}</p></div><span class="state {live.status}"><i></i>{live.status ?? 'menghubungkan'}</span></div>
+    <div class="card box g" style="--c:#fb923c"><header><span>CPU</span><b>{last(live.cpu).toFixed(1)}<small>%</small></b></header><Chart values={live.cpu} color="#fb923c" max={100} fmt={(n) => n.toFixed(1) + '%'} /></div>
+    <div class="card box g" style="--c:#38bdf8"><header><span>Memory</span><b>{fmtMiB(last(live.mem))}</b></header><Chart values={live.mem} color="#38bdf8" fmt={fmtMiB} /></div>
+    <div class="card box g" style="--c:#a78bfa"><header><span>Network</span><span class="net"><small style="color:#a78bfa">↓ {bytes(last(live.rx))}</small><small style="color:#34d399">↑ {bytes(last(live.tx))}</small></span></header><Chart values={live.rx} values2={live.tx} color="#a78bfa" color2="#34d399" fmt={bytes} /></div>
   </aside>
 </div>
 <style>
@@ -43,4 +44,10 @@
   .g{height:210px;display:flex;flex-direction:column;gap:12px}.g header{display:flex;justify-content:space-between;align-items:start;font-weight:500}.g header b{font-size:22px}.net{display:grid;text-align:right}
   @media (max-width:1100px){.grid{grid-template-columns:1fr}.side{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}
   @media (max-width:640px){.con{min-height:0;height:62dvh}.log{padding:56px 12px 12px;font-size:12px}.jump{bottom:60px}}
+  .g { height: 230px; border-top: 2px solid var(--c); }
+  .g header b { font-size: 26px; font-variant-numeric: tabular-nums; } .g header b small { display: inline; font-size: 14px; }
+  .up { display: flex; justify-content: space-between; align-items: center; }
+  .state { display: flex; gap: 8px; align-items: center; text-transform: capitalize; font-size: 13px; color: var(--mute); }
+  .state i { width: 9px; height: 9px; border-radius: 50%; background: var(--warn); }
+  .state.offline i { background: var(--err); } .state.running i, .state.online i { background: var(--ok); }
 </style>
